@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Son Goku — Saiyan Legend</title>
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-mid: #0f172a;
+      --surface: rgba(17, 25, 44, 0.72);
+      --surface-solid: #11192c;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ff6b00;
+      --accent-soft: rgba(255, 107, 0, 0.18);
+      --aura-1: rgba(255, 107, 0, 0.55);
+      --aura-2: rgba(251, 146, 60, 0.25);
+      --particle: 255, 130, 30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, var(--aura-2), transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(29, 78, 216, 0.18), transparent 45%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    #ki-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    /* Top bar with Dragon Balls */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .kanji-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7a00, #ea580c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .dragon-balls {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .dball {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fde047, #f97316 65%, #b45309 100%);
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 0.55rem;
+      color: #b91c1c;
+      font-weight: 900;
+      transition: transform 0.25s ease;
+      cursor: default;
+    }
+
+    .dball:hover {
+      transform: translateY(-3px) scale(1.15);
+    }
+
+    /* Hero Card */
+    .hero {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2.25rem;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 2.25rem;
+      align-items: center;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 70px -15px var(--aura-1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: box-shadow 0.5s ease, border-color 0.5s ease;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--accent), transparent 45%, rgba(255, 255, 255, 0.12));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Portrait Stage */
+    .stage {
+      position: relative;
+      width: 280px;
+      height: 310px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aura-ring {
+      position: absolute;
+      width: 245px;
+      height: 245px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--aura-1) 0%, var(--aura-2) 52%, transparent 72%);
+      filter: blur(14px);
+      animation: pulseAura 2.6s ease-in-out infinite;
+    }
+
+    .aura-ring-outer {
+      position: absolute;
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--accent);
+      opacity: 0.35;
+      animation: spinSlow 22s linear infinite;
+    }
+
+    .kame-blast {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #38bdf8 45%, rgba(56, 189, 248, 0) 75%);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.3);
+      z-index: 5;
+    }
+
+    .kame-blast.active {
+      animation: kameCharge 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .goku-art {
+      position: relative;
+      z-index: 2;
+      width: 265px;
+      height: 295px;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+      animation: floatHero 4s ease-in-out infinite;
+    }
+
+    .aura-flames {
+      animation: flameFlicker 1.4s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+    }
+
+    /* Hero Content */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+      transition: all 0.4s ease;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 0.35rem;
+      background: linear-gradient(135deg, #ffffff 35%, var(--accent) 115%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .kanji-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+    }
+
+    .bio {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 54ch;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Transformation Selector */
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+
+    .forms-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .form-pill {
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .form-pill:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+
+    .form-pill.active {
+      background: var(--accent);
+      color: #070b14;
+      border-color: transparent;
+      box-shadow: 0 0 20px var(--aura-1);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      color: #070b14;
+      border: none;
+      padding: 0.72rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--aura-2);
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px var(--aura-1);
+    }
+
+    .btn-secondary {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 0.7rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-title h2 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Power Stats */
+    .stat-list {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .stat-row {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .stat-val {
+      color: var(--accent);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #fff);
+      box-shadow: 0 0 12px var(--aura-1);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+    }
+
+    /* Profile Grid */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .fact-box {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 0.85rem 0.95rem;
+    }
+
+    .fact-k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .fact-v {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    /* Techniques */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .tech-item {
+      background: rgba(7, 11, 20, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 1rem;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .tech-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .tech-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .tech-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+      color: #fff;
+    }
+
+    .tech-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Footer Quote */
+    .quote-banner {
+      margin-top: 1.35rem;
+      text-align: center;
+      padding: 1.35rem;
+      border-radius: 20px;
+      background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .quote-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-style: italic;
+      color: #e2e8f0;
+    }
+
+    .quote-attr {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: scaleY(0.97) scaleX(0.98); opacity: 0.75; }
+      100% { transform: scaleY(1.05) scaleX(1.03); opacity: 1; }
+    }
+
+    @keyframes kameCharge {
+      0% { opacity: 0.95; transform: scale(0.3); }
+      45% { opacity: 1; transform: scale(4.2); }
+      100% { opacity: 0; transform: scale(8.5); }
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 1.75rem 1.25rem;
+      }
+      .bio {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .forms-bar, .hero-actions {
+        justify-content: center;
+      }
+      .col-5, .col-7, .col-6 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .facts {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ki-canvas"></canvas>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="kanji-badge">悟</span>
+        <span>Universe 7 • Earth's Defender</span>
+      </div>
+      <div class="dragon-balls" title="The 7 Dragon Balls">
+        <div class="dball">★</div>
+        <div class="dball">★★</div>
+        <div class="dball">★★★</div>
+        <div class="dball">★★★★</div>
+        <div class="dball">★★★★★</div>
+        <div class="dball">★★★★★★</div>
+        <div class="dball">★★★★★★★</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="stage">
+        <div class="aura-ring"></div>
+        <div class="aura-ring-outer"></div>
+        <div id="kame-blast" class="kame-blast"></div>
+
+        <!-- Detailed Anime-Inspired Goku SVG -->
+        <svg class="goku-art" viewBox="0 0 260 290" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="giGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff851b" />
+              <stop offset="100%" stop-color="#dc4c02" />
+            </linearGradient>
+            <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#1e3a8a" />
+            </linearGradient>
+            <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7cba3" />
+              <stop offset="100%" stop-color="#e2a577" />
+            </linearGradient>
+            <linearGradient id="auraFlameGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop id="flame-stop-1" offset="0%" stop-color="#ff6b00" stop-opacity="0.7" />
+              <stop id="flame-stop-2" offset="100%" stop-color="#fde047" stop-opacity="0.05" />
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Ki Aura Flames -->
+          <g class="aura-flames">
+            <path d="M130 14 C105 45, 72 42, 58 84 C32 95, 22 140, 42 178 C24 205, 36 248, 65 268 L195 268 C224 248, 236 205, 218 178 C238 140, 228 95, 202 84 C188 42, 155 45, 130 14 Z"
+                  fill="url(#auraFlameGrad)" />
+          </g>
+
+          <!-- Shoulders / Torso Gi -->
+          <path d="M52 268 L64 202 C68 188, 86 180, 102 178 L158 178 C174 180, 192 188, 196 202 L208 268 Z"
+                fill="url(#giGrad)" stroke="#7c2d12" stroke-width="2" />
+          <!-- Gi Shadows & Folds -->
+          <path d="M68 214 L96 238 L82 268 L56 268 Z" fill="#c2410c" opacity="0.55" />
+          <path d="M192 214 L164 238 L178 268 L204 268 Z" fill="#c2410c" opacity="0.55" />
+
+          <!-- Blue Undershirt V-Neck -->
+          <path d="M96 179 L130 226 L164 179 L146 174 L130 198 L114 174 Z" fill="url(#shirtGrad)" stroke="#0f172a" stroke-width="1.8" />
+          <!-- Gi Lapels -->
+          <path d="M92 180 L130 232 L114 238 L82 192 Z" fill="#ff7a1a" stroke="#7c2d12" stroke-width="1.6" />
+          <path d="M168 180 L130 232 L146 238 L178 192 Z" fill="#ff7a1a" stroke="#7c2d12" stroke-width="1.6" />
+
+          <!-- Kame Crest on Chest -->
+          <circle cx="163" cy="222" r="14" fill="#fff7ed" stroke="#9a3412" stroke-width="1.6" />
+          <text x="163" y="227" text-anchor="middle" font-size="13" font-weight="900" fill="#111827" font-family="serif">亀</text>
+
+          <!-- Neck -->
+          <path d="M111 154 L111 182 Q130 194 149 182 L149 154 Z" fill="url(#skinGrad)" />
+          <path d="M113 160 Q130 172 147 160 L147 168 Q130 179 113 168 Z" fill="#b4754b" opacity="0.55" />
+
+          <!-- Ears -->
+          <path d="M84 114 C75 112, 74 134, 86 138 Z" fill="#e2a577" stroke="#7c4a2d" stroke-width="1.5" />
+          <path d="M176 114 C185 112, 186 134, 174 138 Z" fill="#e2a577" stroke="#7c4a2d" stroke-width="1.5" />
+
+          <!-- Face / Jawline -->
+          <path d="M86 98 C86 78, 174 78, 174 98 L170 135 C167 152, 146 168, 130 170 C114 168, 93 152, 90 135 Z"
+                fill="url(#skinGrad)" stroke="#6b3e26" stroke-width="1.8" />
+
+          <!-- Cheekbone / Nose / Mouth -->
+          <path d="M128 124 L125 135 L133 137" fill="none" stroke="#8c5432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M118 148 Q130 153 142 147" fill="none" stroke="#6b3e26" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M126 155 Q130 157 134 155" fill="none" stroke="#a0623d" stroke-width="1.4" stroke-linecap="round" />
+
+          <!-- Eyes -->
+          <g>
+            <!-- Left Eye -->
+            <path d="M96 113 L120 119 L118 127 L99 125 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+            <circle id="iris-l" cx="110" cy="121" r="4.3" fill="#111827" />
+            <circle cx="111.5" cy="119.6" r="1.3" fill="#ffffff" />
+            <!-- Right Eye -->
+            <path d="M164 113 L140 119 L142 127 L161 125 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+            <circle id="iris-r" cx="150" cy="121" r="4.3" fill="#111827" />
+            <circle cx="151.5" cy="119.6" r="1.3" fill="#ffffff" />
+          </g>
+
+          <!-- Eyebrows -->
+          <path id="brow-l" d="M93 107 L122 115 L121 119 L93 112 Z" fill="#0f172a" />
+          <path id="brow-r" d="M167 107 L138 115 L139 119 L167 112 Z" fill="#0f172a" />
+
+          <!-- Iconic Spiky Saiyan Hair -->
+          <path id="goku-hair"
+                d="M84 114
+                   L54 112 L75 94
+                   L42 78 L78 74
+                   L56 44 L96 58
+                   L92 22 L120 48
+                   L136 14 L148 48
+                   L178 24 L168 58
+                   L208 46 L184 74
+                   L218 80 L186 96
+                   L204 114 L174 112
+                   C168 92, 152 84, 130 85
+                   C108 84, 92 92, 84 114 Z"
+                fill="#111827" stroke="#030712" stroke-width="2" stroke-linejoin="round" />
+
+          <!-- Front Bangs -->
+          <path id="goku-bangs"
+                d="M95 86 L92 108 L107 92 L118 112 L128 89 L141 111 L150 91 L166 107 L163 86 Z"
+                fill="#111827" stroke="#030712" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span id="form-label">Base Form • Martial Artist</span>
+        </div>
+
+        <h1>Son Goku</h1>
+        <div class="kanji-sub">孫悟空 • Kakarot of Planet Vegeta</div>
+
+        <p id="form-desc" class="bio">
+          Raised in the mountains of Earth, Goku combines pure-hearted joy with relentless Saiyan determination—always pushing past his own limits to protect the universe.
+        </p>
+
+        <div class="section-label">Select Transformation</div>
+        <div class="forms-bar" role="tablist" aria-label="Goku Transformations">
+          <button class="form-pill active" data-form="base" type="button">Base</button>
+          <button class="form-pill" data-form="ssj" type="button">Super Saiyan</button>
+          <button class="form-pill" data-form="ssg" type="button">SSJ God</button>
+          <button class="form-pill" data-form="ssb" type="button">SSJ Blue</button>
+          <button class="form-pill" data-form="ui" type="button">Ultra Instinct</button>
+        </div>
+
+        <div class="hero-actions">
+          <button id="cycle-btn" class="btn-primary" type="button">Power Up Next Form</button>
+          <button id="kame-btn" class="btn-secondary" type="button">⚡ Charge Kamehameha</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento">
+      <!-- Combat Power Metrics -->
+      <article class="card col-5">
+        <div class="card-title">
+          <h2>Combat Metrics</h2>
+          <span id="power-tier" class="card-tag">Earth Class</span>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <div class="stat-head">
+              <span>Attack Power</span>
+              <span id="val-atk" class="stat-val">72</span>
+            </div>
+            <div class="bar-track"><div id="bar-atk" class="bar-fill" style="width: 72%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head">
+              <span>Combat Speed</span>
+              <span id="val-spd" class="stat-val">76</span>
+            </div>
+            <div class="bar-track"><div id="bar-spd" class="bar-fill" style="width: 76%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head">
+              <span>Ki Control</span>
+              <span id="val-ki" class="stat-val">80</span>
+            </div>
+            <div class="bar-track"><div id="bar-ki" class="bar-fill" style="width: 80%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head">
+              <span>Battle Instinct</span>
+              <span id="val-iq" class="stat-val">88</span>
+            </div>
+            <div class="bar-track"><div id="bar-iq" class="bar-fill" style="width: 88%"></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Warrior Profile -->
+      <article class="card col-7">
+        <div class="card-title">
+          <h2>Saiyan Dossier</h2>
+          <span class="card-tag">Profile</span>
+        </div>
+        <div class="facts">
+          <div class="fact-box">
+            <div class="fact-k">Birth Name</div>
+            <div class="fact-v">Kakarot (カカロット)</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-k">Homeworld</div>
+            <div class="fact-v">Earth • Mount Paozu</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-k">Grandmasters</div>
+            <div class="fact-v">Roshi, King Kai, Whis</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-k">Eternal Rival</div>
+            <div class="fact-v">Prince Vegeta</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Signature Techniques -->
+      <article class="card col-12">
+        <div class="card-title">
+          <h2>Signature Techniques</h2>
+          <span class="card-tag">Arsenal</span>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-item">
+            <div class="tech-icon">💠</div>
+            <div class="tech-name">Kamehameha</div>
+            <p class="tech-desc">Concentrated blue ki wave perfected under Master Roshi and fired from cupped hands.</p>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🌟</div>
+            <div class="tech-name">Spirit Bomb</div>
+            <p class="tech-desc">Gathers energy willingly shared by living beings, planets, and stars into a massive sphere.</p>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">⚡</div>
+            <div class="tech-name">Instant Transmission</div>
+            <p class="tech-desc">Yardrat technique allowing Goku to lock onto a ki signature and teleport across dimensions.</p>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🔥</div>
+            <div class="tech-name">Kaioken</div>
+            <p class="tech-desc">Multiplies user ki, strength, and speed in explosive bursts wrapped in crimson energy.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="quote-banner">
+      <p class="quote-text">"Power comes in response to a need, not a desire. You have to create that need."</p>
+      <div class="quote-attr">— Son Goku</div>
+    </footer>
+  </div>
+
+  <script>
+    const FORMS = {
+      base: {
+        label: "Base Form • Martial Artist",
+        tier: "Earth Class",
+        desc: "Raised in the mountains of Earth, Goku combines pure-hearted joy with relentless Saiyan determination—always pushing past his own limits to protect the universe.",
+        hair: "#111827",
+        eyes: "#111827",
+        accent: "#ff6b00",
+        accentSoft: "rgba(255, 107, 0, 0.18)",
+        aura1: "rgba(255, 107, 0, 0.55)",
+        aura2: "rgba(251, 146, 60, 0.25)",
+        flame1: "#ff6b00",
+        flame2: "#fde047",
+        particle: "255, 130, 30",
+        stats: [72, 76, 80, 88]
+      },
+      ssj: {
+        label: "Super Saiyan • Golden Warrior",
+        tier: "Legendary",
+        desc: "Awakened through righteous fury on Planet Namek, Super Saiyan multiplies Goku's power fifty-fold with blazing golden hair and emerald-cyan eyes.",
+        hair: "#facc15",
+        eyes: "#06b6d4",
+        accent: "#facc15",
+        accentSoft: "rgba(250, 204, 21, 0.16)",
+        aura1: "rgba(250, 204, 21, 0.6)",
+        aura2: "rgba(253, 224, 71, 0.26)",
+        flame1: "#facc15",
+        flame2: "#fef08a",
+        particle: "250, 204, 21",
+        stats: [88, 86, 84, 90]
+      },
+      ssg: {
+        label: "Super Saiyan God • Crimson Deity",
+        tier: "God Ki",
+        desc: "Infused with pure divine ki, Goku gains a lean, blazing crimson aura and remarkable regenerative efficiency against universe-level threats.",
+        hair: "#ef4444",
+        eyes: "#dc2626",
+        accent: "#f43f5e",
+        accentSoft: "rgba(244, 63, 94, 0.18)",
+        aura1: "rgba(244, 63, 94, 0.58)",
+        aura2: "rgba(251, 113, 133, 0.25)",
+        flame1: "#ef4444",
+        flame2: "#fb923c",
+        particle: "244, 63, 94",
+        stats: [92, 93, 94, 92]
+      },
+      ssb: {
+        label: "Super Saiyan Blue • Divine Mastery",
+        tier: "Multiversal",
+        desc: "Combining Super Saiyan power with calm God Ki control creates an overwhelming azure aura capable of stacking with Kaioken.",
+        hair: "#38bdf8",
+        eyes: "#0284c7",
+        accent: "#38bdf8",
+        accentSoft: "rgba(56, 189, 248, 0.18)",
+        aura1: "rgba(56, 189, 248, 0.62)",
+        aura2: "rgba(14, 165, 233, 0.26)",
+        flame1: "#0284c7",
+        flame2: "#7dd3fc",
+        particle: "56, 189, 248",
+        stats: [96, 95, 97, 94]
+      },
+      ui: {
+        label: "Mastered Ultra Instinct • Autonomous",
+        tier: "Angelic",
+        desc: "Beyond emotion and thought: every part of Goku's body reacts independently at blinding speed, shrouded in radiant silver-white heat.",
+        hair: "#e2e8f0",
+        eyes: "#cbd5e1",
+        accent: "#e2e8f0",
+        accentSoft: "rgba(226, 232, 240, 0.16)",
+        aura1: "rgba(226, 232, 240, 0.65)",
+        aura2: "rgba(148, 163, 184, 0.28)",
+        flame1: "#94a3b8",
+        flame2: "#ffffff",
+        particle: "226, 232, 240",
+        stats: [100, 100, 99, 100]
+      }
+    };
+
+    const formKeys = Object.keys(FORMS);
+    let currentKey = "base";
+    let particleRGB = FORMS.base.particle;
+
+    const root = document.documentElement;
+    const pills = document.querySelectorAll(".form-pill");
+    const hair = document.getElementById("goku-hair");
+    const bangs = document.getElementById("goku-bangs");
+    const browL = document.getElementById("brow-l");
+    const browR = document.getElementById("brow-r");
+    const irisL = document.getElementById("iris-l");
+    const irisR = document.getElementById("iris-r");
+    const flame1 = document.getElementById("flame-stop-1");
+    const flame2 = document.getElementById("flame-stop-2");
+
+    function applyForm(key) {
+      currentKey = key;
+      const f = FORMS[key];
+      particleRGB = f.particle;
+
+      root.style.setProperty("--accent", f.accent);
+      root.style.setProperty("--accent-soft", f.accentSoft);
+      root.style.setProperty("--aura-1", f.aura1);
+      root.style.setProperty("--aura-2", f.aura2);
+
+      document.getElementById("form-label").textContent = f.label;
+      document.getElementById("power-tier").textContent = f.tier;
+      document.getElementById("form-desc").textContent = f.desc;
+
+      hair.setAttribute("fill", f.hair);
+      bangs.setAttribute("fill", f.hair);
+      browL.setAttribute("fill", f.hair);
+      browR.setAttribute("fill", f.hair);
+      irisL.setAttribute("fill", f.eyes);
+      irisR.setAttribute("fill", f.eyes);
+      flame1.setAttribute("stop-color", f.flame1);
+      flame2.setAttribute("stop-color", f.flame2);
+
+      const statIds = ["atk", "spd", "ki", "iq"];
+      f.stats.forEach((val, i) => {
+        document.getElementById(`val-${statIds[i]}`).textContent = val;
+        document.getElementById(`bar-${statIds[i]}`).style.width = `${val}%`;
+      });
+
+      pills.forEach((p) => p.classList.toggle("active", p.dataset.form === key));
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => applyForm(pill.dataset.form));
+    });
+
+    document.getElementById("cycle-btn").addEventListener("click", () => {
+      const next = formKeys[(formKeys.indexOf(currentKey) + 1) % formKeys.length];
+      applyForm(next);
+    });
+
+    const kameBlast = document.getElementById("kame-blast");
+    document.getElementById("kame-btn").addEventListener("click", () => {
+      kameBlast.classList.remove("active");
+      void kameBlast.offsetWidth;
+      kameBlast.classList.add("active");
+    });
+
+    /* Subtle rising Ki particles canvas */
+    const canvas = document.getElementById("ki-canvas");
+    const ctx = canvas.getContext("2d");
+    let sparks = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 42; i++) {
+      sparks.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.9 + 0.35,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.65 + 0.15
+      });
+    }
+
+    function animateSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of sparks) {
+        s.y -= s.vy;
+        s.x += s.vx;
+        if (s.y < -10) {
+          s.y = canvas.height + 10;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${particleRGB}, ${s.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateSparks);
+    }
+    animateSparks();
+  </script>
+</body>
+</html>
